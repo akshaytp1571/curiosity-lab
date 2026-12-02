@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a19">
+  <meta name="description" content="A little playground for emergence. Explore flowing particles, synchronized fireflies, and living patterns. Entirely offline, entirely yours.">
+  <title>Curiosity Lab — small rules, endless possibilities</title>
+  <!-- LAB_STYLES -->
+</head>
+<body>
+  <a class="skip-link" href="#playground">Skip to the playground</a>
+  <div class="app-shell">
+    <header class="masthead">
+      <a class="brand" href="#" aria-label="Curiosity Lab home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>curiosity<span class="brand-light">lab</span><span class="brand-period">.</span></span>
+      </a>
+      <div class="masthead-right">
+        <span class="local-label"><span class="small-dot"></span> A browser-sized universe</span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" data-action="theme"></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="tiny-cross" aria-hidden="true">+</span> AN OPEN INVITATION TO PLAY</p>
+          <h1 id="page-title">Small rules.<br><em>Endless possibilities.</em></h1>
+          <p class="intro-description">A little playground for the patterns hiding in plain sight.<br class="desktop-break"> Change something small. See what happens next.</p>
+        </div>
+        <div class="intro-aside">
+          <span class="aside-spark" aria-hidden="true">✳</span>
+          <p>No goal. No score. <br>Just a good kind of <br><i>“what if?”</i></p>
+          <button class="button button-primary" type="button" data-action="surprise"><span data-icon="shuffle"></span> Surprise me</button>
+        </div>
+      </section>
+
+      <section class="lab" id="playground" aria-label="Interactive experiment playground">
+        <div class="experiment-nav" role="tablist" aria-label="Choose an experiment">
+          <button class="experiment-tab active" id="tab-flow" type="button" role="tab" aria-selected="true" aria-controls="experiment-panel" data-experiment="flow"><span class="tab-number">01</span><span>Flow field</span><span class="tab-glyph" aria-hidden="true">↝</span></button>
+          <button class="experiment-tab" id="tab-sync" type="button" role="tab" aria-selected="false" aria-controls="experiment-panel" data-experiment="sync" tabindex="-1"><span class="tab-number">02</span><span>Fireflies</span><span class="tab-glyph firefly-glyph" aria-hidden="true">⁙</span></button>
+          <button class="experiment-tab" id="tab-life" type="button" role="tab" aria-selected="false" aria-controls="experiment-panel" data-experiment="life" tabindex="-1"><span class="tab-number">03</span><span>Life garden</span><span class="tab-glyph" aria-hidden="true">⊞</span></button>
+        </div>
+
+        <div class="experiment-layout" id="experiment-panel" role="tabpanel" aria-labelledby="tab-flow">
+          <div class="visual-column">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="world" aria-label="Interactive flow field. Move your pointer to influence the particles." role="img">An interactive simulation. Use the experiment tabs, presets, and sliders to explore.</canvas>
+              <div class="canvas-topline"><span class="canvas-caption" id="canvas-caption">A STUDY IN MOTION</span><span class="live-badge" id="live-badge"><span></span><span id="live-label">LIVE</span></span></div>
+              <div class="canvas-bottomline"><span class="canvas-hint"><span class="hint-orbit" aria-hidden="true"></span><span id="interaction-hint">Move your cursor. Stir the current.</span></span><span class="seed-label" id="seed-label">SEED 00001</span></div>
+              <div class="paused-overlay" id="paused-overlay" hidden><span data-icon="pause"></span><span>Take your time.</span></div>
+            </div>
+
+            <div class="transport" aria-label="Playback controls">
+              <div class="transport-buttons">
+                <button class="button button-play" id="play-button" type="button" aria-pressed="true" aria-label="Pause simulation"><span id="play-icon"></span><span id="play-label">Pause</span></button>
+                <button class="icon-button" id="step-button" type="button" aria-label="Advance one step" title="Advance one step" disabled><span data-icon="step"></span></button>
+                <span class="control-divider" aria-hidden="true"></span>
+                <button class="icon-button" type="button" data-action="reset" aria-label="Restart this seed" title="Restart this seed"><span data-icon="restart"></span></button>
+                <button class="button button-quiet new-seed" type="button" data-action="seed" aria-label="Generate a new seed"><span data-icon="refresh"></span><span>New seed</span></button>
+              </div>
+              <button class="button button-quiet save-button" type="button" data-action="capture"><span data-icon="capture"></span><span>Save frame</span></button>
+            </div>
+
+            <div class="readout" aria-label="Simulation measurements">
+              <div class="readout-main"><span class="metric-dot"></span><span id="metric-value">1,400</span><span class="metric-label" id="metric-label">particles following their own path</span></div>
+              <span class="readout-secondary" id="secondary-metric">One shared field.</span>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="Experiment settings">
+            <div class="panel-heading"><p class="eyebrow">THE VARIABLES</p><h2>Follow your curiosity.</h2></div>
+            <div class="parameter-controls" id="parameter-controls"></div>
+            <div class="presets-section"><p class="control-section-label">A place to start</p><div class="preset-list" id="preset-list" aria-label="Experiment presets"></div></div>
+            <div class="idea-note"><span class="note-icon" data-icon="spark" aria-hidden="true"></span><div><h3>The little idea</h3><p id="idea-text">Every particle follows the same invisible field. Together, their paths become something none of them planned.</p><button class="text-button" type="button" data-action="notes">Inside the experiment <span aria-hidden="true">↗</span></button></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="observation" aria-label="A prompt for exploration"><span class="observation-label">TRY THIS</span><p id="try-text">Slow everything down. Sometimes the interesting part is in between.</p><span class="observation-number" id="observation-number">01 — 03</span></section>
+    </main>
+
+    <footer class="footer"><p>Made for the pleasure of figuring things out.</p><div class="footer-right"><button class="text-button" type="button" data-action="shortcuts">Keyboard shortcuts <kbd>?</kbd></button><span class="offline-note"><span class="small-dot"></span> Entirely on your device</span></div></footer>
+  </div>
+
+  <dialog id="notes-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><div class="dialog-top"><p class="eyebrow" id="dialog-eyebrow">FIELD NOTES / 01</p><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close dialog"><span data-icon="close"></span></button></div><h2 id="dialog-title">Inside the experiment</h2><div id="dialog-content"></div><button class="button button-primary" type="button" data-action="close-dialog">Back to exploring <span aria-hidden="true">↗</span></button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <span class="sr-only" id="announcement" aria-live="polite"></span>
+  <!-- LAB_SCRIPT -->
+</body>
+</html>

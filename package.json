@@ -1,0 +1,20 @@
+{
+  "name": "curiosity-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline playground for emergent patterns.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs",
+    "test": "node --test tests/engine.test.mjs tests/server.test.mjs tests/build.test.mjs",
+    "test:browser": "node tests/browser.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

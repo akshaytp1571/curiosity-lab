@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111a19">
+  <meta name="description" content="A little playground for emergence. Explore flowing particles, synchronized fireflies, and living patterns. Entirely offline, entirely yours.">
+  <title>Curiosity Lab — small rules, endless possibilities</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #101817;
+  --surface: #17221f;
+  --surface-hover: #21312a;
+  --canvas: #0b1312;
+  --text: #e8eee9;
+  --muted: #98aaa1;
+  --subtle: #6c8176;
+  --line: #2c3a32;
+  --accent: #c6e4b4;
+  --accent-ink: #203520;
+  --secondary: #dfbb82;
+  --panel-wash: #17231c;
+  --shadow: rgba(0, 0, 0, .28);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-synthesis: none;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  background: var(--bg);
+  color: var(--text);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f2f2e9;
+  --surface: #e9ecdf;
+  --surface-hover: #e0e6d5;
+  --canvas: #e6eadf;
+  --text: #263b31;
+  --muted: #627467;
+  --subtle: #708171;
+  --line: #cdd5c5;
+  --accent: #38694a;
+  --accent-ink: #f3f5e9;
+  --secondary: #9b6d2b;
+  --panel-wash: #e9eddf;
+  --shadow: rgba(32, 54, 37, .12);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 280px; }
+button, input { font: inherit; }
+button, a, input { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .32; }
+button, a, input { outline-offset: 5px; }
+:focus-visible { outline: 2px solid var(--accent); }
+button { color: inherit; }
+button, input, a { touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+p, h1, h2, h3 { margin: 0; }
+button svg { flex-shrink: 0; }
+svg { display: block; }
+[hidden] { display: none !important; }
+::selection { color: var(--accent-ink); background: var(--accent); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.skip-link { position: fixed; z-index: 100; top: 12px; left: 16px; padding: 10px 15px; background: var(--accent); color: var(--accent-ink); border-radius: 4px; transform: translateY(-150%); }
+.skip-link:focus { transform: translateY(0); }
+.app-shell { width: 100%; max-width: 1460px; margin: 0 auto; padding: 0 54px; }
+.masthead { height: 100px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); gap: 20px; }
+.brand { display: inline-flex; align-items: center; gap: 13px; font-size: 22px; letter-spacing: -.8px; font-weight: 600; }
+.brand-light { font-weight: 400; }
+.brand-period { color: var(--accent); }
+.brand-mark { display: block; position: relative; width: 32px; height: 34px; color: var(--accent); }
+.brand-mark span { position: absolute; top: 3px; left: 8px; height: 28px; width: 15px; border: 1px solid currentColor; border-radius: 50%; transform: rotate(-36deg); }
+.brand-mark span:nth-child(2) { transform: rotate(36deg); }
+.brand-mark span:nth-child(3) { transform: rotate(90deg); }
+.masthead-right { display: flex; align-items: center; gap: 27px; }
+.local-label, .offline-note { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 11px; letter-spacing: .1px; }
+.small-dot { width: 4px; height: 4px; display: inline-block; background: var(--accent); border-radius: 100%; flex-shrink: 0; }
+.icon-button { height: 34px; width: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--muted); transition: color .16s ease, background .16s ease, border-color .16s ease; }
+.icon-button svg { width: 17px; height: 17px; }
+.icon-button:hover:not(:disabled) { color: var(--text); background: var(--surface-hover); }
+.theme-toggle { border-color: var(--line); border-radius: 50%; width: 32px; height: 32px; }
+.theme-toggle svg { width: 14px; height: 14px; }
+
+.intro { min-height: 309px; display: flex; align-items: center; justify-content: space-between; gap: 35px; padding: 42px 0 48px; }
+.eyebrow { font-family: 'Cascadia Code', Consolas, monospace; font-size: 10px; font-weight: 400; letter-spacing: 1.65px; color: var(--muted); }
+.intro .eyebrow { margin-bottom: 18px; display: flex; gap: 10px; align-items: center; }
+.tiny-cross { color: var(--accent); font-size: 17px; line-height: 10px; }
+h1 { font-size: clamp(44px, 5.2vw, 70px); line-height: 1.03; letter-spacing: -3.4px; font-weight: 400; }
+h1 em { color: var(--accent); font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; letter-spacing: -2.5px; font-weight: 400; }
+.intro-description { font-size: 12px; color: var(--muted); line-height: 1.8; margin-top: 19px; }
+.intro-aside { width: 210px; flex-shrink: 0; padding-top: 15px; }
+.aside-spark { display: block; color: var(--accent); font-size: 29px; line-height: 1; margin-bottom: 14px; font-family: Georgia, serif; }
+.intro-aside p { font-size: 14px; line-height: 1.55; color: var(--muted); }
+.intro-aside i { color: var(--text); font-family: 'Palatino Linotype', Georgia, serif; font-size: 16px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid transparent; border-radius: 5px; padding: 9px 13px; background: transparent; color: var(--text); font-size: 11px; line-height: 1.2; white-space: nowrap; transition: color .16s ease, background .16s ease, border-color .16s ease, transform .16s ease; }
+.button svg { width: 14px; height: 14px; }
+.button-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.button-primary:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.intro-aside .button { margin-top: 19px; }
+.button-quiet { color: var(--muted); }
+.button-quiet:hover { color: var(--text); background: var(--surface-hover); }
+
+.experiment-nav { display: flex; align-items: stretch; gap: 33px; border-bottom: 1px solid var(--line); margin-bottom: 23px; }
+.experiment-tab { display: inline-flex; justify-content: center; align-items: center; gap: 11px; padding: 0 0 16px; margin: 0 0 -1px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--muted); font-size: 12px; transition: color .16s ease, border-color .16s ease; }
+.experiment-tab:hover { color: var(--text); }
+.experiment-tab.active, .experiment-tab[aria-selected='true'] { color: var(--text); border-bottom-color: var(--accent); }
+.tab-number { font-family: 'Cascadia Code', Consolas, monospace; color: var(--subtle); font-size: 10px; }
+.active .tab-number { color: var(--accent); }
+.tab-glyph { color: var(--subtle); font-family: Georgia, serif; font-size: 21px; line-height: 14px; margin-left: 3px; }
+.active .tab-glyph { color: var(--accent); }
+.firefly-glyph { font-size: 25px; }
+.experiment-layout { display: grid; grid-template-columns: minmax(0, 1fr) 262px; gap: 31px; align-items: start; }
+.visual-column { min-width: 0; }
+.canvas-wrap { position: relative; height: 458px; overflow: hidden; isolation: isolate; background: var(--canvas); border: 1px solid var(--line); border-radius: 7px; }
+.canvas-wrap canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.canvas-topline, .canvas-bottomline { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: space-between; left: 21px; right: 21px; gap: 15px; pointer-events: none; }
+.canvas-topline { top: 20px; }
+.canvas-bottomline { bottom: 19px; }
+.canvas-caption, .live-badge, .seed-label { font-family: 'Cascadia Code', Consolas, monospace; font-size: 9px; letter-spacing: 1.5px; line-height: 1.4; }
+.canvas-caption { color: var(--muted); opacity: .8; }
+.live-badge { display: inline-flex; align-items: center; gap: 7px; color: var(--accent); font-size: 8px; }
+.live-badge > span:first-child { display: block; width: 4px; height: 4px; background: currentColor; border-radius: 50%; box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 30%, transparent); }
+.live-badge.is-paused { color: var(--muted); }
+.canvas-hint { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; line-height: 1.4; }
+.hint-orbit { display: block; height: 11px; width: 11px; border-radius: 50%; border: 1px solid var(--subtle); position: relative; flex-shrink: 0; }
+.hint-orbit:after { content: ''; position: absolute; background: var(--muted); width: 3px; height: 3px; border-radius: 50%; top: -1px; left: 0; }
+.seed-label { flex-shrink: 0; color: var(--subtle); font-size: 8px; letter-spacing: 1px; }
+.paused-overlay { position: absolute; z-index: 2; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 10px 15px; display: inline-flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); color: var(--text); border-radius: 22px; font-size: 11px; box-shadow: 0 4px 25px var(--shadow); white-space: nowrap; pointer-events: none; }
+.paused-overlay svg { width: 13px; height: 13px; color: var(--accent); }
+.transport { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0 11px; border-bottom: 1px solid var(--line); }
+.transport-buttons { display: inline-flex; align-items: center; gap: 5px; }
+.button-play { min-width: 79px; background: var(--surface-hover); border-color: var(--line); padding: 9px 11px; color: var(--text); margin-right: 2px; }
+.button-play:hover { background: var(--line); }
+.button-play svg { width: 12px; height: 12px; }
+.control-divider { width: 1px; height: 15px; background: var(--line); margin: 0 3px; }
+.new-seed { padding-left: 9px; padding-right: 9px; }
+.save-button { padding-right: 1px; }
+.readout { min-height: 45px; display: flex; gap: 12px; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; }
+.readout-main { display: flex; align-items: center; gap: 7px; min-width: 0; flex-wrap: wrap; }
+.metric-dot { display: block; background: var(--accent); height: 4px; width: 4px; border-radius: 50%; margin-right: 2px; flex-shrink: 0; }
+#metric-value { color: var(--text); font-family: 'Cascadia Code', Consolas, monospace; font-size: 10px; font-variant-numeric: tabular-nums; }
+.readout-secondary { font-family: 'Palatino Linotype', Georgia, serif; font-size: 12px; font-style: italic; color: var(--subtle); text-align: right; }
+
+.control-panel { min-width: 0; padding-top: 4px; }
+.panel-heading .eyebrow { font-size: 9px; letter-spacing: 1.4px; color: var(--subtle); }
+.panel-heading h2 { font-size: 20px; line-height: 1.3; font-weight: 400; letter-spacing: -.55px; margin-top: 8px; }
+.parameter-controls { margin-top: 29px; display: flex; flex-direction: column; gap: 24px; }
+.parameter-control { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.parameter-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.parameter-label { color: var(--muted); font-size: 11px; }
+.parameter-value { font-family: 'Cascadia Code', Consolas, monospace; color: var(--text); font-size: 10px; font-variant-numeric: tabular-nums; }
+.parameter-controls input[type='range'] { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 16px; margin: 0; background: transparent; cursor: ew-resize; }
+.parameter-controls input[type='range']::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill, 50%), var(--line) var(--fill, 50%), var(--line) 100%); }
+.parameter-controls input[type='range']::-moz-range-track { height: 2px; border-radius: 2px; background: var(--line); }
+.parameter-controls input[type='range']::-moz-range-progress { height: 2px; border-radius: 2px; background: var(--accent); }
+.parameter-controls input[type='range']::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 9px; height: 9px; margin-top: -3.5px; background: var(--accent); border: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--bg); transition: box-shadow .15s ease; }
+.parameter-controls input[type='range']::-moz-range-thumb { width: 9px; height: 9px; background: var(--accent); border: 0; border-radius: 50%; box-shadow: 0 0 0 4px var(--bg); }
+.parameter-controls input[type='range']:hover::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--surface-hover); }
+.presets-section { margin-top: 26px; }
+.control-section-label { font-size: 10px; color: var(--muted); margin-bottom: 11px; }
+.preset-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.preset-list button { border: 1px solid var(--line); background: transparent; border-radius: 4px; font-size: 10px; line-height: 1.3; padding: 7px 9px; color: var(--muted); transition: color .15s ease, border-color .15s ease, background .15s ease; }
+.preset-list button:hover { color: var(--text); border-color: var(--subtle); }
+.preset-list button[aria-pressed='true'], .preset-list button.active { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+.idea-note { display: flex; align-items: flex-start; gap: 10px; background: var(--panel-wash); padding: 17px 15px 15px; border-radius: 5px; margin-top: 28px; }
+.note-icon { flex-shrink: 0; color: var(--accent); padding-top: 2px; }
+.note-icon svg { width: 14px; height: 14px; }
+.idea-note h3 { font-size: 11px; font-weight: 500; margin-bottom: 7px; }
+.idea-note p { color: var(--muted); font-size: 11px; line-height: 1.75; }
+.text-button { border: 0; background: transparent; padding: 0; color: var(--muted); font-size: 10px; line-height: 1.5; display: inline-flex; align-items: center; gap: 7px; text-align: left; transition: color .15s ease; }
+.text-button:hover { color: var(--text); }
+.idea-note .text-button { color: var(--accent); font-size: 10px; margin-top: 13px; }
+.idea-note .text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.observation { display: flex; gap: 21px; align-items: center; margin-top: 29px; padding: 22px 0 26px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.observation-label { color: var(--accent); font-family: 'Cascadia Code', Consolas, monospace; font-size: 9px; letter-spacing: 1.5px; flex-shrink: 0; }
+.observation p { font-family: 'Palatino Linotype', Georgia, serif; font-size: 16px; font-style: italic; color: var(--muted); }
+.observation-number { color: var(--subtle); font-size: 9px; font-family: 'Cascadia Code', Consolas, monospace; margin-left: auto; flex-shrink: 0; letter-spacing: 1px; }
+.footer { min-height: 93px; display: flex; justify-content: space-between; align-items: center; gap: 20px; color: var(--subtle); font-size: 10px; }
+.footer-right { display: flex; align-items: center; gap: 27px; }
+.footer .text-button { color: var(--subtle); }
+.footer .text-button:hover { color: var(--text); }
+kbd { display: inline-flex; align-items: center; justify-content: center; height: 17px; min-width: 17px; border: 1px solid var(--line); border-radius: 3px; font: 9px 'Cascadia Code', Consolas, monospace; color: var(--muted); }
+.offline-note { font-size: 10px; color: var(--subtle); }
+.offline-note .small-dot { background: var(--subtle); width: 3px; height: 3px; }
+
+dialog { width: min(520px, calc(100% - 40px)); max-height: calc(100% - 48px); overflow-y: auto; padding: 0; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 25px 100px var(--shadow); }
+dialog::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(6px); }
+.dialog-inner { padding: 28px 31px 31px; }
+.dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 13px; }
+.dialog-top .eyebrow { font-size: 9px; color: var(--accent); }
+.dialog-top .icon-button { margin-right: -8px; }
+.dialog-inner h2 { font-family: 'Palatino Linotype', Georgia, serif; font-style: italic; font-size: 32px; line-height: 1.2; font-weight: 400; margin-bottom: 21px; color: var(--accent); }
+#dialog-content { color: var(--muted); font-size: 13px; line-height: 1.8; }
+#dialog-content p + p { margin-top: 15px; }
+#dialog-content strong { color: var(--text); font-weight: 500; }
+#dialog-content h3 { color: var(--text); font-size: 13px; font-weight: 500; margin-top: 21px; margin-bottom: 5px; }
+#dialog-content ul { margin: 12px 0; padding-left: 20px; }
+#dialog-content li { padding-bottom: 6px; }
+#dialog-content code { font-size: 11px; color: var(--accent); }
+#dialog-content .shortcut-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+#dialog-content .shortcut-row kbd { height: 24px; min-width: 26px; padding: 0 7px; }
+.dialog-inner > .button { margin-top: 27px; }
+.toast { position: fixed; z-index: 50; bottom: 25px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 30px var(--shadow); border-radius: 6px; font-size: 12px; padding: 12px 18px; max-width: calc(100vw - 36px); text-align: center; }
+
+@media (min-width: 1400px) {
+  .intro { min-height: 329px; padding-top: 46px; padding-bottom: 52px; }
+  .intro-aside { width: 225px; }
+}
+
+@media (max-width: 1100px) {
+  .app-shell { padding: 0 34px; }
+  .experiment-layout { grid-template-columns: minmax(0, 1fr) 230px; gap: 25px; }
+  .intro-aside { width: 190px; }
+  h1 { font-size: 58px; }
+  .canvas-wrap { height: 434px; }
+  .readout-secondary { display: none; }
+  .idea-note { padding: 15px 12px; }
+}
+
+@media (max-width: 820px) {
+  .app-shell { padding: 0 28px; }
+  .masthead { height: 86px; }
+  .intro { min-height: 282px; gap: 20px; padding: 36px 0 39px; }
+  h1 { font-size: clamp(42px, 7.3vw, 58px); letter-spacing: -2.4px; }
+  h1 em { letter-spacing: -1.8px; }
+  .intro-aside { width: 145px; padding-top: 10px; }
+  .intro-aside p { font-size: 12px; }
+  .intro-description { font-size: 11px; }
+  .experiment-layout { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+  .canvas-wrap { height: 430px; }
+  .control-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 30px; row-gap: 22px; padding-top: 0; }
+  .panel-heading { grid-column: 1; }
+  .parameter-controls { grid-column: 1; grid-row: 2 / span 2; margin: 0; gap: 23px; }
+  .presets-section { grid-column: 2; grid-row: 1; margin: 0; align-self: end; }
+  .idea-note { grid-column: 2; grid-row: 2 / span 2; margin: 0; }
+  .control-section-label { margin-bottom: 9px; }
+  .observation { margin-top: 31px; gap: 16px; }
+  .observation p { font-size: 15px; }
+  .footer { min-height: 85px; font-size: 9px; }
+  .footer-right { gap: 15px; }
+  .offline-note { display: none; }
+  .readout-secondary { display: block; }
+}
+
+@media (max-width: 600px) {
+  .app-shell { padding: 0 21px; }
+  .masthead { height: 75px; }
+  .brand { font-size: 20px; gap: 10px; }
+  .brand-mark { transform: scale(.9); transform-origin: left center; width: 29px; }
+  .local-label { display: none; }
+  .masthead-right { gap: 0; }
+  .intro { padding: 31px 0 30px; display: block; min-height: 0; }
+  .intro .eyebrow { font-size: 8px; letter-spacing: 1.2px; gap: 7px; margin-bottom: 19px; }
+  h1 { font-size: clamp(35px, 8.9vw, 52px); line-height: 1.08; letter-spacing: -1.9px; }
+  h1 em { font-size: clamp(32px, 8.4vw, 50px); letter-spacing: -1.25px; }
+  .intro-description { font-size: 11px; line-height: 1.75; max-width: 360px; margin-top: 17px; }
+  .desktop-break { display: none; }
+  .intro-aside { width: 100%; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 22px; }
+  .intro-aside p { font-size: 10px; line-height: 1.5; }
+  .intro-aside p br { display: none; }
+  .intro-aside p i { font-size: 12px; }
+  .aside-spark { display: none; }
+  .intro-aside .button { margin: 0; padding: 10px 12px; font-size: 10px; }
+  .experiment-nav { gap: 0; justify-content: space-between; margin-bottom: 17px; }
+  .experiment-tab { gap: 7px; font-size: 11px; padding: 0 0 13px; }
+  .tab-number { font-size: 8px; }
+  .tab-glyph { display: none; }
+  .canvas-wrap { height: 350px; border-radius: 5px; }
+  .canvas-topline, .canvas-bottomline { left: 15px; right: 15px; }
+  .canvas-topline { top: 15px; }
+  .canvas-bottomline { bottom: 15px; }
+  .canvas-caption { font-size: 7px; letter-spacing: 1px; }
+  .canvas-hint { font-size: 8px; gap: 6px; max-width: 80%; }
+  .seed-label { font-size: 7px; letter-spacing: .6px; }
+  .live-badge { font-size: 7px; letter-spacing: 1px; gap: 5px; }
+  .canvas-bottomline { gap: 8px; }
+  .transport { padding: 10px 0; gap: 7px; }
+  .transport-buttons { gap: 2px; }
+  .button-play { min-width: 68px; padding: 9px; font-size: 10px; }
+  .transport .icon-button { width: 29px; height: 31px; }
+  .transport .icon-button svg { width: 15px; height: 15px; }
+  .control-divider { margin: 0 2px; }
+  .new-seed { padding: 8px 6px; font-size: 10px; gap: 5px; }
+  .new-seed svg { width: 12px; height: 12px; }
+  .save-button { padding: 8px 0 8px 6px; font-size: 10px; gap: 5px; }
+  .save-button svg { width: 13px; height: 13px; }
+  .readout { font-size: 9px; gap: 7px; padding-top: 6px; min-height: 40px; }
+  .readout-main { gap: 5px; }
+  #metric-value { font-size: 9px; }
+  .readout-secondary { display: none; }
+  .experiment-layout { gap: 25px; }
+  .control-panel { display: flex; flex-direction: column; gap: 22px; }
+  .panel-heading h2 { font-size: 22px; margin-top: 5px; }
+  .parameter-controls { gap: 19px; margin: 0; }
+  .parameter-control { gap: 8px; }
+  .parameter-label { font-size: 12px; }
+  .parameter-value { font-size: 11px; }
+  .presets-section { margin-top: 1px; }
+  .control-section-label { font-size: 11px; }
+  .preset-list { gap: 7px; }
+  .preset-list button { font-size: 11px; padding: 9px 12px; }
+  .idea-note { padding: 17px; margin: 0; }
+  .idea-note p { font-size: 12px; line-height: 1.75; }
+  .idea-note h3 { font-size: 12px; }
+  .idea-note .text-button { font-size: 11px; }
+  .observation { display: grid; grid-template-columns: 1fr auto; gap: 8px 15px; margin-top: 28px; padding: 20px 0; }
+  .observation-label { grid-column: 1; font-size: 8px; }
+  .observation p { grid-column: 1 / -1; grid-row: 2; font-size: 15px; line-height: 1.6; }
+  .observation-number { grid-column: 2; grid-row: 1; font-size: 8px; }
+  .footer { flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; padding: 23px 0; min-height: 0; font-size: 10px; }
+  .footer-right { width: 100%; justify-content: space-between; gap: 10px; }
+  .footer .text-button { font-size: 9px; }
+  .offline-note { display: inline-flex; font-size: 9px; }
+  .dialog-inner { padding: 20px 22px 24px; }
+  .dialog-inner h2 { font-size: 28px; }
+  #dialog-content { font-size: 12px; }
+  .toast { bottom: 18px; font-size: 11px; padding: 11px 14px; }
+}
+
+@media (max-width: 360px) {
+  .app-shell { padding: 0 17px; }
+  .intro-aside p { max-width: 105px; }
+  .canvas-wrap { height: 315px; }
+  .seed-label { display: none; }
+  .canvas-hint { max-width: 100%; }
+  .transport { flex-wrap: wrap; }
+  .transport-buttons { flex: 1; justify-content: space-between; }
+  .save-button { margin-left: auto; }
+  .new-seed { padding-right: 0; }
+}
+
+@media (pointer: coarse) {
+  .icon-button, .button, .preset-list button, .experiment-tab, .text-button { min-height: 44px; }
+  .icon-button, .transport .icon-button { min-width: 40px; width: 40px; }
+  .theme-toggle { min-width: 44px; }
+  .experiment-tab { padding-bottom: 9px; }
+  .parameter-controls input[type='range'] { height: 30px; }
+  .parameter-controls input[type='range']::-webkit-slider-thumb { width: 13px; height: 13px; margin-top: -5.5px; }
+  .parameter-controls input[type='range']::-moz-range-thumb { width: 13px; height: 13px; }
+  .text-button { align-items: center; }
+  .idea-note .text-button { margin-top: 5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .button-primary:hover { transform: none; }
+}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#playground">Skip to the playground</a>
+  <div class="app-shell">
+    <header class="masthead">
+      <a class="brand" href="#" aria-label="Curiosity Lab home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>curiosity<span class="brand-light">lab</span><span class="brand-period">.</span></span>
+      </a>
+      <div class="masthead-right">
+        <span class="local-label"><span class="small-dot"></span> A browser-sized universe</span>
+        <button class="icon-button theme-toggle" type="button" aria-label="Switch to light theme" data-action="theme"></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="tiny-cross" aria-hidden="true">+</span> AN OPEN INVITATION TO PLAY</p>
+          <h1 id="page-title">Small rules.<br><em>Endless possibilities.</em></h1>
+          <p class="intro-description">A little playground for the patterns hiding in plain sight.<br class="desktop-break"> Change something small. See what happens next.</p>
+        </div>
+        <div class="intro-aside">
+          <span class="aside-spark" aria-hidden="true">✳</span>
+          <p>No goal. No score. <br>Just a good kind of <br><i>“what if?”</i></p>
+          <button class="button button-primary" type="button" data-action="surprise"><span data-icon="shuffle"></span> Surprise me</button>
+        </div>
+      </section>
+
+      <section class="lab" id="playground" aria-label="Interactive experiment playground">
+        <div class="experiment-nav" role="tablist" aria-label="Choose an experiment">
+          <button class="experiment-tab active" id="tab-flow" type="button" role="tab" aria-selected="true" aria-controls="experiment-panel" data-experiment="flow"><span class="tab-number">01</span><span>Flow field</span><span class="tab-glyph" aria-hidden="true">↝</span></button>
+          <button class="experiment-tab" id="tab-sync" type="button" role="tab" aria-selected="false" aria-controls="experiment-panel" data-experiment="sync" tabindex="-1"><span class="tab-number">02</span><span>Fireflies</span><span class="tab-glyph firefly-glyph" aria-hidden="true">⁙</span></button>
+          <button class="experiment-tab" id="tab-life" type="button" role="tab" aria-selected="false" aria-controls="experiment-panel" data-experiment="life" tabindex="-1"><span class="tab-number">03</span><span>Life garden</span><span class="tab-glyph" aria-hidden="true">⊞</span></button>
+        </div>
+
+        <div class="experiment-layout" id="experiment-panel" role="tabpanel" aria-labelledby="tab-flow">
+          <div class="visual-column">
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="world" aria-label="Interactive flow field. Move your pointer to influence the particles." role="img">An interactive simulation. Use the experiment tabs, presets, and sliders to explore.</canvas>
+              <div class="canvas-topline"><span class="canvas-caption" id="canvas-caption">A STUDY IN MOTION</span><span class="live-badge" id="live-badge"><span></span><span id="live-label">LIVE</span></span></div>
+              <div class="canvas-bottomline"><span class="canvas-hint"><span class="hint-orbit" aria-hidden="true"></span><span id="interaction-hint">Move your cursor. Stir the current.</span></span><span class="seed-label" id="seed-label">SEED 00001</span></div>
+              <div class="paused-overlay" id="paused-overlay" hidden><span data-icon="pause"></span><span>Take your time.</span></div>
+            </div>
+
+            <div class="transport" aria-label="Playback controls">
+              <div class="transport-buttons">
+                <button class="button button-play" id="play-button" type="button" aria-pressed="true" aria-label="Pause simulation"><span id="play-icon"></span><span id="play-label">Pause</span></button>
+                <button class="icon-button" id="step-button" type="button" aria-label="Advance one step" title="Advance one step" disabled><span data-icon="step"></span></button>
+                <span class="control-divider" aria-hidden="true"></span>
+                <button class="icon-button" type="button" data-action="reset" aria-label="Restart this seed" title="Restart this seed"><span data-icon="restart"></span></button>
+                <button class="button button-quiet new-seed" type="button" data-action="seed" aria-label="Generate a new seed"><span data-icon="refresh"></span><span>New seed</span></button>
+              </div>
+              <button class="button button-quiet save-button" type="button" data-action="capture"><span data-icon="capture"></span><span>Save frame</span></button>
+            </div>
+
+            <div class="readout" aria-label="Simulation measurements">
+              <div class="readout-main"><span class="metric-dot"></span><span id="metric-value">1,400</span><span class="metric-label" id="metric-label">particles following their own path</span></div>
+              <span class="readout-secondary" id="secondary-metric">One shared field.</span>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="Experiment settings">
+            <div class="panel-heading"><p class="eyebrow">THE VARIABLES</p><h2>Follow your curiosity.</h2></div>
+            <div class="parameter-controls" id="parameter-controls"></div>
+            <div class="presets-section"><p class="control-section-label">A place to start</p><div class="preset-list" id="preset-list" aria-label="Experiment presets"></div></div>
+            <div class="idea-note"><span class="note-icon" data-icon="spark" aria-hidden="true"></span><div><h3>The little idea</h3><p id="idea-text">Every particle follows the same invisible field. Together, their paths become something none of them planned.</p><button class="text-button" type="button" data-action="notes">Inside the experiment <span aria-hidden="true">↗</span></button></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="observation" aria-label="A prompt for exploration"><span class="observation-label">TRY THIS</span><p id="try-text">Slow everything down. Sometimes the interesting part is in between.</p><span class="observation-number" id="observation-number">01 — 03</span></section>
+    </main>
+
+    <footer class="footer"><p>Made for the pleasure of figuring things out.</p><div class="footer-right"><button class="text-button" type="button" data-action="shortcuts">Keyboard shortcuts <kbd>?</kbd></button><span class="offline-note"><span class="small-dot"></span> Entirely on your device</span></div></footer>
+  </div>
+
+  <dialog id="notes-dialog" aria-labelledby="dialog-title"><div class="dialog-inner"><div class="dialog-top"><p class="eyebrow" id="dialog-eyebrow">FIELD NOTES / 01</p><button class="icon-button" type="button" data-action="close-dialog" aria-label="Close dialog"><span data-icon="close"></span></button></div><h2 id="dialog-title">Inside the experiment</h2><div id="dialog-content"></div><button class="button button-primary" type="button" data-action="close-dialog">Back to exploring <span aria-hidden="true">↗</span></button></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <span class="sr-only" id="announcement" aria-live="polite"></span>
+  <script type="module">
+/* Curiosity Lab · deterministic, dependency-free canvas experiments. */
+const TAU = Math.PI * 2;
+const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+
+const EXPERIMENTS = {
+  flow: {
+    id: 'flow', title: 'Flow fields', eyebrow: '01 / FOLLOW THE CURRENT',
+    description: 'A thousand particles. One invisible current. Endless ways to get lost.',
+    hint: 'Press and move through the field to bend the current.',
+    params: [
+      { key: 'speed', label: 'Flow speed', min: 0.2, max: 2, step: 0.05, default: 1, unit: '×', format: v => `${v.toFixed(2)}×` },
+      { key: 'complexity', label: 'Complexity', min: 1, max: 8, step: 0.1, default: 3, format: v => v.toFixed(1) },
+      { key: 'density', label: 'Particles', min: 400, max: 2200, step: 100, default: 1400, format: v => Math.round(v).toLocaleString() }
+    ],
+    presets: [
+      { id: 'silk', label: 'Silk stream', description: 'Long, wandering ribbons', params: { speed: 1, complexity: 3, density: 1400 } },
+      { id: 'twin', label: 'Twin vortices', description: 'Two quiet centers of gravity', params: { speed: 0.8, complexity: 4.2, density: 1800 } },
+      { id: 'still', label: 'Slow tide', description: 'A softer place to drift', params: { speed: 0.45, complexity: 1.8, density: 1100 } }
+    ]
+  },
+  sync: {
+    id: 'sync', title: 'Firefly chorus', eyebrow: '02 / FIND A SHARED RHYTHM',
+    description: 'Each light keeps its own time. A little connection changes everything.',
+    hint: 'Tap anywhere to send a pulse through nearby fireflies.',
+    params: [
+      { key: 'coupling', label: 'Connection', min: 0, max: 1, step: 0.01, default: 0.45, format: v => `${Math.round(v * 100)}%` },
+      { key: 'tempo', label: 'Tempo', min: 0.3, max: 1.5, step: 0.05, default: 0.72, unit: 'Hz', format: v => `${v.toFixed(2)} Hz` },
+      { key: 'count', label: 'Fireflies', min: 30, max: 130, step: 5, default: 80, format: v => String(Math.round(v)) }
+    ],
+    presets: [
+      { id: 'chorus', label: 'Loose chorus', description: 'A constellation of individual rhythms', params: { coupling: 0.18, tempo: 0.72, count: 80 } },
+      { id: 'unison', label: 'Together', description: 'Many lights, one heartbeat', params: { coupling: 0.85, tempo: 0.6, count: 100 } },
+      { id: 'duet', label: 'Two choirs', description: 'Two groups finding their own rhythm', params: { coupling: 0.65, tempo: 0.65, count: 100 } }
+    ]
+  },
+  life: {
+    id: 'life', title: 'Life garden', eyebrow: '03 / WATCH SOMETHING EMERGE',
+    description: 'Four simple rules. An entire little world of things that grow, move, and disappear.',
+    hint: 'Press and drag to plant cells. Start on a living cell to erase.',
+    params: [
+      { key: 'speed', label: 'Generations', min: 1, max: 24, step: 1, default: 9, unit: '/s', format: v => `${v} / sec` },
+      { key: 'density', label: 'Seed density', min: 0.04, max: 0.45, step: 0.01, default: 0.18, format: v => `${Math.round(v * 100)}%` },
+      { key: 'cellSize', label: 'Cell size', min: 6, max: 18, step: 1, default: 10, unit: 'px', format: v => `${v} px` }
+    ],
+    presets: [
+      { id: 'garden', label: 'Wild garden', description: 'Small beginnings, unexpected growth', params: { speed: 9, density: 0.18, cellSize: 10 } },
+      { id: 'pulsar', label: 'Pulsar', description: 'A pattern that returns every three generations', params: { speed: 5, density: 0.18, cellSize: 13 } },
+      { id: 'gun', label: 'Glider gun', description: 'A tiny factory for traveling patterns', params: { speed: 12, density: 0.18, cellSize: 9 } }
+    ]
+  }
+};
+
+function randomGenerator(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a += 0x6D2B79F5;
+    let t = a;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/** Pure toroidal Conway B3/S23 step; optional output buffer avoids allocations. */
+function evolveLife(cells, columns, rows, output = new Uint8Array(cells.length)) {
+  for (let y = 0; y < rows; y++) {
+    const above = ((y + rows - 1) % rows) * columns;
+    const here = y * columns;
+    const below = ((y + 1) % rows) * columns;
+    for (let x = 0; x < columns; x++) {
+      const left = (x + columns - 1) % columns;
+      const right = (x + 1) % columns;
+      const n = cells[above + left] + cells[above + x] + cells[above + right]
+        + cells[here + left] + cells[here + right]
+        + cells[below + left] + cells[below + x] + cells[below + right];
+      output[here + x] = n === 3 || cells[here + x] && n === 2 ? 1 : 0;
+    }
+  }
+  return output;
+}
+
+function createExperiment(kind, options) {
+  if (!EXPERIMENTS[kind]) kind = 'flow';
+  const metadata = EXPERIMENTS[kind];
+  const canvas = options.canvas;
+  const ctx = canvas.getContext('2d', { alpha: false });
+  if (!ctx) throw new Error('A 2D canvas is required.');
+  const colors = { background: '#09141b', foreground: '#effbf5', muted: '#819894', accent: '#79dfbf', secondary: '#f1c276', grid: '#29413f', ...options.palette };
+  let width = Math.max(1, Number(options.width) || 1);
+  let height = Math.max(1, Number(options.height) || 1);
+  let dpr = clamp(Number(options.dpr) || 1, 1, 3);
+  let seed = Number.isFinite(options.seed) ? options.seed >>> 0 : 742913;
+  let rng = randomGenerator(seed);
+  let preset = metadata.presets[0].id;
+  let params = Object.fromEntries(metadata.params.map(p => [p.key, p.default]));
+  let elapsed = 0, metricTimer = 0, disposed = false;
+  let metrics = { population: 0, generation: 0, coherence: 0, elapsed: 0 };
+  let pointer = { x: 0.5, y: 0.5, active: false };
+  let engine;
+
+  function transform() { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function clear(alpha = 1) {
+    transform();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colors.background;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = 1;
+  }
+  function emit(force = false) {
+    metrics = { ...metrics, ...engine.metrics(), elapsed };
+    if (force || metricTimer >= 0.25) {
+      metricTimer = 0;
+      if (typeof options.onMetrics === 'function') options.onMetrics({ ...metrics });
+    }
+  }
+  function sizeCanvas() {
+    canvas.width = Math.max(1, Math.round(width * dpr));
+    canvas.height = Math.max(1, Math.round(height * dpr));
+    transform();
+  }
+
+  function flowEngine() {
+    let particles = [], time = 0, dirty = true;
+    let history = [];
+    const buckets = [[], [], [], []];
+    function spawn(p = {}) {
+      p.x = rng() * width; p.y = rng() * height;
+      p.px = p.x; p.py = p.y;
+      p.life = rng() * 230; p.ttl = 190 + rng() * 200;
+      p.weight = 0.65 + rng() * 0.8;
+      p.group = rng() < 0.75 ? 0 : rng() < 0.7 ? 1 : 2;
+      p.phase = rng() * TAU;
+      return p;
+    }
+    function advance(dt) {
+      time += dt;
+      const scale = Math.max(260, Math.min(width, height));
+      const speed = dt * params.speed * 38;
+      const c = params.complexity;
+      const px = pointer.x * width, py = pointer.y * height;
+      for (const p of particles) {
+        p.px = p.x; p.py = p.y;
+        const u = (p.x - width * 0.5) / scale;
+        const v = (p.y - height * 0.5) / scale;
+        let vx, vy;
+        if (preset === 'twin') {
+          const d1x = u + 0.36, d2x = u - 0.36;
+          const d1 = d1x * d1x + v * v + 0.025;
+          const d2 = d2x * d2x + v * v + 0.025;
+          vx = -v / d1 * 0.2 + v / d2 * 0.2 + Math.sin(v * c * 2 + time * 0.08) * 0.24;
+          vy = d1x / d1 * 0.2 - d2x / d2 * 0.2 + Math.cos(u * c * 1.2) * 0.15;
+        } else {
+          const angle = Math.sin(u * c * 1.45 + Math.cos(v * c * 0.95 + time * 0.045)) * 1.7
+            + Math.cos(v * c * 1.2 - time * 0.06) * 1.05
+            + Math.sin((u + v) * c * 0.7) * 0.7;
+          vx = Math.cos(angle); vy = Math.sin(angle);
+        }
+        if (pointer.active) {
+          const dx = px - p.x, dy = py - p.y;
+          const dist = Math.sqrt(dx * dx + dy * dy) + 1;
+          const force = Math.max(0, 1 - dist / (scale * 0.55)) * 3.3;
+          vx += (dx * 0.45 - dy * 0.85) / dist * force;
+          vy += (dy * 0.45 + dx * 0.85) / dist * force;
+        }
+        const magnitude = Math.sqrt(vx * vx + vy * vy) || 1;
+        const length = speed * p.weight * Math.min(1.8, magnitude);
+        p.x += vx / magnitude * length; p.y += vy / magnitude * length;
+        p.life += dt * 32;
+        if (p.x < -2 || p.y < -2 || p.x > width + 2 || p.y > height + 2 || p.life > p.ttl) spawn(p);
+      }
+      dirty = true;
+    }
+    function draw() {
+      if (!dirty) return;
+      clear(0.027);
+      for (const bucket of buckets) bucket.length = 0;
+      const frame = new Float32Array(particles.length * 5);
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i], j = i * 5;
+        buckets[p.group].push(p);
+        frame[j] = p.px; frame[j + 1] = p.py; frame[j + 2] = p.x; frame[j + 3] = p.y; frame[j + 4] = p.group;
+      }
+      history.push(frame);
+      if (history.length > 80) history.shift();
+      const inks = [colors.accent, colors.secondary, colors.foreground];
+      for (let group = 0; group < 3; group++) {
+        ctx.beginPath();
+        ctx.strokeStyle = inks[group];
+        ctx.lineWidth = group === 2 ? 0.8 : 1.05;
+        ctx.globalAlpha = group === 2 ? 0.42 : group === 1 ? 0.4 : 0.6;
+        for (const p of buckets[group]) {
+          if (Math.abs(p.x - p.px) > 8 || Math.abs(p.y - p.py) > 8) continue;
+          ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      dirty = false;
+    }
+    function repaint() {
+      clear();
+      const inks = [colors.accent, colors.secondary, colors.foreground];
+      // Replay only drawing commands, keeping positions, time, RNG, and metrics intact.
+      for (const frame of history) {
+        clear(0.027);
+        for (let group = 0; group < 3; group++) {
+          ctx.beginPath(); ctx.strokeStyle = inks[group];
+          ctx.lineWidth = group === 2 ? 0.8 : 1.05;
+          ctx.globalAlpha = group === 2 ? 0.42 : group === 1 ? 0.4 : 0.6;
+          for (let i = 0; i < frame.length; i += 5) {
+            if (frame[i + 4] !== group || Math.abs(frame[i + 2] - frame[i]) > 8 || Math.abs(frame[i + 3] - frame[i + 1]) > 8) continue;
+            ctx.moveTo(frame[i], frame[i + 1]); ctx.lineTo(frame[i + 2], frame[i + 3]);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    function reset() {
+      time = 0; history = [];
+      particles = Array.from({ length: Math.round(params.density) }, () => spawn());
+      clear();
+      // Begin with visible paths, including when reduced-motion starts paused.
+      for (let i = 0; i < 52; i++) { advance(1 / 40); draw(); }
+      dirty = false;
+    }
+    return {
+      reset, update: advance, render: draw, repaint,
+      resize() { reset(); },
+      params(changed) {
+        if (changed.includes('density')) {
+          const target = Math.round(params.density);
+          if (particles.length > target) particles.length = target;
+          while (particles.length < target) particles.push(spawn());
+        }
+        dirty = true;
+      },
+      interact() { dirty = true; },
+      metrics() { return { population: particles.length, generation: 0, coherence: 0 }; }
+    };
+  }
+
+  function syncEngine() {
+    let flies = [], stars = [], time = 0, coherence = 0, pulse = null;
+    function reset() {
+      time = 0; pulse = null;
+      stars = Array.from({ length: 75 }, () => ({ x: rng() * width, y: rng() * height, r: 0.4 + rng() * 0.65, a: 0.12 + rng() * 0.22 }));
+      flies = Array.from({ length: Math.round(params.count) }, (_, i) => {
+        const group = i % 2;
+        const duet = preset === 'duet';
+        let x = rng(), y = rng();
+        if (duet) x = (group ? 0.7 : 0.3) + (x - 0.5) * 0.5;
+        return {
+          x: width * (0.06 + x * 0.88), y: height * (0.08 + y * 0.84),
+          phase: preset === 'unison' ? rng() * 1.4 : duet ? group * Math.PI + rng() * 0.8 : rng() * TAU,
+          frequency: 0.92 + rng() * 0.16, drift: rng() * TAU,
+          radius: 1.6 + rng() * 1.1, group
+        };
+      });
+      measure();
+      clear();
+    }
+    function measure() {
+      let re = 0, im = 0;
+      for (const fly of flies) { re += Math.cos(fly.phase); im += Math.sin(fly.phase); }
+      coherence = Math.hypot(re, im) / Math.max(1, flies.length);
+      return { re: re / flies.length, im: im / flies.length };
+    }
+    function advance(dt) {
+      time += dt;
+      const group = [{ re: 0, im: 0, count: 0 }, { re: 0, im: 0, count: 0 }];
+      for (const fly of flies) {
+        const g = group[preset === 'duet' ? fly.group : 0];
+        g.re += Math.cos(fly.phase); g.im += Math.sin(fly.phase); g.count++;
+      }
+      for (const g of group) if (g.count) { g.re /= g.count; g.im /= g.count; }
+      for (const fly of flies) {
+        const g = group[preset === 'duet' ? fly.group : 0];
+        const coupling = params.coupling * 4.6 * (g.im * Math.cos(fly.phase) - g.re * Math.sin(fly.phase));
+        fly.phase = (fly.phase + dt * (TAU * params.tempo * fly.frequency + coupling)) % TAU;
+      }
+      if (pulse) { pulse.age += dt; if (pulse.age > 1.35) pulse = null; }
+      measure();
+    }
+    function draw() {
+      clear();
+      ctx.fillStyle = colors.muted;
+      for (const star of stars) {
+        ctx.globalAlpha = star.a;
+        ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, TAU); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      for (const fly of flies) {
+        const x = fly.x + Math.sin(time * 0.1 + fly.drift) * 9;
+        const y = fly.y + Math.cos(time * 0.12 + fly.drift) * 8;
+        const brightness = Math.pow((Math.cos(fly.phase) + 1) * 0.5, 12);
+        const r = 5 + brightness * 29;
+        const ink = fly.group && preset === 'duet' ? colors.accent : colors.secondary;
+        const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, ink); glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.06 + brightness * 0.34;
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.18 + brightness * 0.82;
+        ctx.fillStyle = brightness > 0.65 ? colors.foreground : ink;
+        ctx.beginPath(); ctx.arc(x, y, fly.radius + brightness * 0.9, 0, TAU); ctx.fill();
+      }
+      if (pulse) {
+        ctx.globalAlpha = (1 - pulse.age / 1.35) * 0.35;
+        ctx.strokeStyle = colors.secondary; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(pulse.x, pulse.y, 12 + pulse.age * 120, 0, TAU); ctx.stroke();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    return {
+      reset, update: advance, render: draw, resize() { reset(); },
+      params(changed) { if (changed.includes('count')) reset(); },
+      interact(event) {
+        if (!event.active || !/down|start|tap|click/.test(event.type || 'down')) return;
+        const x = event.x * width, y = event.y * height;
+        pulse = { x, y, age: 0 };
+        const reach = Math.min(width, height) * 0.55;
+        for (const fly of flies) {
+          const distance = Math.hypot(fly.x - x, fly.y - y);
+          if (distance < reach) fly.phase *= Math.pow(distance / reach, 0.55);
+        }
+        measure();
+      },
+      metrics() { return { population: flies.length, generation: 0, coherence }; }
+    };
+  }
+
+  function lifeEngine() {
+    let columns = 1, rows = 1, cell = 10, offsetX = 0, offsetY = 0;
+    let cells, next, ages, ghosts, generation = 0, accumulator = 0, population = 0, paint = null;
+    function coordinates() {
+      cell = Math.min(params.cellSize, preset === 'gun' ? width / 48 : params.cellSize);
+      cell = Math.max(1, cell);
+      columns = Math.max(1, Math.floor(width / cell));
+      rows = Math.max(1, Math.floor(height / cell));
+      offsetX = (width - columns * cell) * 0.5;
+      offsetY = (height - rows * cell) * 0.5;
+    }
+    function plant(pattern, x, y, rotate = 0) {
+      pattern.forEach((line, py) => [...line].forEach((value, px) => {
+        if (value !== '1' && value !== 'O') return;
+        let a = px, b = py;
+        if (rotate === 1) { a = -py; b = px; }
+        if (rotate === 2) { a = -px; b = -py; }
+        if (rotate === 3) { a = py; b = -px; }
+        a = (a + x + columns * 4) % columns; b = (b + y + rows * 4) % rows;
+        cells[b * columns + a] = 1;
+      }));
+    }
+    function reset() {
+      coordinates();
+      const length = columns * rows;
+      cells = new Uint8Array(length); next = new Uint8Array(length);
+      ages = new Uint16Array(length); ghosts = new Float32Array(length);
+      generation = 0; accumulator = 0; paint = null;
+      if (preset === 'pulsar') {
+        const pattern = ['0011100011100','0000000000000','1000010100001','1000010100001','1000010100001','0011100011100','0000000000000','0011100011100','1000010100001','1000010100001','1000010100001','0000000000000','0011100011100'];
+        const spacingX = Math.max(19, Math.floor(columns / 3));
+        const countX = Math.max(1, Math.floor(columns / spacingX));
+        for (let i = 0; i < countX; i++) plant(pattern, Math.floor((i + 0.5) * columns / countX - 6), Math.floor(rows * 0.5 - 6));
+      } else if (preset === 'gun') {
+        const gun = ['000000000000000000000000100000000000', '000000000000000000000010100000000000', '000000000000110000001100000000000011', '000000000001000100001100000000000011', '110000000010000010001100000000000000', '110000000010001011000010100000000000', '000000000010000010000000100000000000', '000000000001000100000000000000000000', '000000000000110000000000000000000000'];
+        plant(gun, Math.max(1, Math.floor(columns * 0.2)), Math.max(1, Math.floor(rows * 0.22)));
+      } else {
+        // Sparse clusters create a garden with room for gliders to travel.
+        const patches = Math.max(5, Math.round(columns * rows / 480));
+        for (let i = 0; i < patches; i++) {
+          const cx = rng() * columns, cy = rng() * rows;
+          const radius = 4 + rng() * 5;
+          for (let y = Math.max(0, Math.floor(cy - radius)); y < Math.min(rows, cy + radius); y++) {
+            for (let x = Math.max(0, Math.floor(cx - radius)); x < Math.min(columns, cx + radius); x++) {
+              if (Math.hypot(x - cx, y - cy) < radius && rng() < params.density * 1.8) cells[y * columns + x] = 1;
+            }
+          }
+        }
+        for (let i = 0; i < 9; i++) plant(['010', '001', '111'], Math.floor(rng() * columns), Math.floor(rng() * rows), i % 4);
+      }
+      population = 0;
+      cells.forEach((value, i) => { if (value) { ages[i] = 1; population++; } });
+    }
+    function step() {
+      evolveLife(cells, columns, rows, next);
+      population = 0;
+      for (let i = 0; i < cells.length; i++) {
+        if (next[i]) { ages[i] = Math.min(65535, ages[i] + 1); ghosts[i] = 0; population++; }
+        else { if (cells[i]) ghosts[i] = 0.55; else ghosts[i] *= 0.62; ages[i] = 0; }
+      }
+      [cells, next] = [next, cells];
+      generation++;
+    }
+    function advance(dt) {
+      accumulator += dt;
+      const delay = 1 / params.speed;
+      let steps = 0;
+      while (accumulator >= delay && steps < 5) { step(); accumulator -= delay; steps++; }
+    }
+    function rect(x, y, size) {
+      const gap = size >= 7 ? 1.4 : 0.75;
+      const xx = offsetX + x * size + gap * 0.5;
+      const yy = offsetY + y * size + gap * 0.5;
+      if (typeof ctx.roundRect === 'function') {
+        ctx.beginPath(); ctx.roundRect(xx, yy, Math.max(0.5, size - gap), Math.max(0.5, size - gap), Math.min(1.7, size * 0.14)); ctx.fill();
+      } else ctx.fillRect(xx, yy, Math.max(0.5, size - gap), Math.max(0.5, size - gap));
+    }
+    function draw() {
+      clear();
+      ctx.strokeStyle = colors.grid; ctx.lineWidth = 0.5; ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      for (let x = 0; x <= columns; x += 5) { ctx.moveTo(offsetX + x * cell, 0); ctx.lineTo(offsetX + x * cell, height); }
+      for (let y = 0; y <= rows; y += 5) { ctx.moveTo(0, offsetY + y * cell); ctx.lineTo(width, offsetY + y * cell); }
+      ctx.stroke();
+      for (let i = 0; i < cells.length; i++) {
+        if (!cells[i] && ghosts[i] < 0.03) continue;
+        const living = cells[i];
+        ctx.globalAlpha = living ? (ages[i] > 15 ? 0.88 : 0.64 + Math.min(ages[i], 10) * 0.025) : ghosts[i] * 0.32;
+        ctx.fillStyle = living && ages[i] > 15 ? colors.secondary : colors.accent;
+        rect(i % columns, Math.floor(i / columns), cell);
+      }
+      ctx.globalAlpha = 1;
+    }
+    return {
+      reset, update: advance, render: draw, resize() { reset(); },
+      params(changed) {
+        if (changed.includes('cellSize') || changed.includes('density')) reset();
+        else if (changed.includes('speed')) accumulator = 0;
+      },
+      interact(event) {
+        if (!event.active || /up|end|cancel|leave/.test(event.type || '')) { paint = null; return; }
+        const x = Math.floor((event.x * width - offsetX) / cell);
+        const y = Math.floor((event.y * height - offsetY) / cell);
+        if (x < 0 || y < 0 || x >= columns || y >= rows) return;
+        const index = y * columns + x;
+        if (paint === null || /down|start/.test(event.type || '')) paint = !cells[index];
+        const radius = event.type === 'click' ? 0 : 1;
+        for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) {
+          if (Math.abs(dx) + Math.abs(dy) > radius || x + dx < 0 || y + dy < 0 || x + dx >= columns || y + dy >= rows) continue;
+          const i = (y + dy) * columns + x + dx;
+          cells[i] = paint ? 1 : 0; ages[i] = paint ? 1 : 0; ghosts[i] = 0;
+        }
+        population = cells.reduce((total, value) => total + value, 0);
+      },
+      metrics() { return { population, generation, coherence: 0 }; }
+    };
+  }
+
+  sizeCanvas();
+  engine = kind === 'sync' ? syncEngine() : kind === 'life' ? lifeEngine() : flowEngine();
+  engine.reset(); engine.render(); emit(true);
+
+  const api = {
+    resize(w, h, ratio = dpr) {
+      if (disposed) return;
+      const nw = Math.max(1, Number(w) || 1), nh = Math.max(1, Number(h) || 1);
+      const nr = clamp(Number(ratio) || 1, 1, 3);
+      if (nw === width && nh === height && nr === dpr) return;
+      width = nw; height = nh; dpr = nr;
+      rng = randomGenerator(seed); sizeCanvas(); engine.resize(); engine.render(); emit(true);
+    },
+    update(dt) {
+      if (disposed) return;
+      const seconds = clamp(Number(dt) || 0, 0, 0.08);
+      elapsed += seconds; metricTimer += seconds;
+      engine.update(seconds); emit();
+    },
+    render() { if (!disposed) { transform(); engine.render(); } },
+    setPalette(palette = {}) {
+      if (disposed) return api.getState();
+      for (const key of Object.keys(colors)) {
+        if (typeof palette[key] === 'string' && palette[key]) colors[key] = palette[key];
+      }
+      if (typeof engine.repaint === 'function') engine.repaint();
+      else engine.render();
+      return api.getState();
+    },
+    setParams(partial = {}) {
+      if (disposed) return api.getState();
+      const changed = [];
+      for (const specification of metadata.params) {
+        if (!Object.hasOwn(partial, specification.key)) continue;
+        const value = Number(partial[specification.key]);
+        if (!Number.isFinite(value)) continue;
+        const normalized = clamp(value, specification.min, specification.max);
+        if (params[specification.key] !== normalized) { params[specification.key] = normalized; changed.push(specification.key); }
+      }
+      engine.params(changed); engine.render(); emit(true);
+      return api.getState();
+    },
+    setPreset(id) {
+      const nextPreset = metadata.presets.find(item => item.id === id);
+      if (!nextPreset || disposed) return api.getState();
+      preset = id; params = { ...params, ...nextPreset.params };
+      elapsed = 0; rng = randomGenerator(seed); pointer.active = false;
+      engine.reset(); engine.render(); emit(true);
+      return api.getState();
+    },
+    interact(event = {}) {
+      if (disposed) return;
+      pointer = { x: clamp(Number(event.x) || 0, 0, 1), y: clamp(Number(event.y) || 0, 0, 1), active: Boolean(event.active) };
+      engine.interact({ ...event, ...pointer });
+      engine.render(); emit(true);
+    },
+    reset(nextSeed) {
+      if (disposed) return api.getState();
+      if (Number.isFinite(nextSeed)) seed = nextSeed >>> 0;
+      rng = randomGenerator(seed); elapsed = 0; metricTimer = 0; pointer.active = false;
+      engine.reset(); engine.render(); emit(true);
+      return api.getState();
+    },
+    getState() { return { kind, preset, params: { ...params }, metrics: { ...metrics }, seed }; },
+    dispose() { disposed = true; pointer.active = false; }
+  };
+  return api;
+}
+
+
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const canvas = $('#world');
+  const wrap = $('#canvas-wrap');
+  const keys = ['flow', 'sync', 'life'];
+  const storageKey = 'curiosity-lab:v1';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const icons = {
+    shuffle: '<path d="m16 3 4 4-4 4M4 7h3c4 0 6 10 10 10h3M16 13l4 4-4 4M4 17h3c1.3 0 2.5-1 3.6-2.5M13.4 9.5C14.5 8 15.7 7 17 7h3"/>',
+    pause: '<path d="M8 5v14M16 5v14"/>',
+    play: '<path d="m8 5 11 7-11 7Z"/>',
+    step: '<path d="m5 5 10 7-10 7ZM19 5v14"/>',
+    restart: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>',
+    refresh: '<path d="M4 7h12l-3-3M20 17H8l3 3M20 7l-3 3M4 17l3-3"/>',
+    capture: '<path d="M4 7h4l2-3h4l2 3h4v13H4Z"/><circle cx="12" cy="13" r="3.5"/>',
+    spark: '<path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6Z"/>',
+    close: '<path d="m6 6 12 12M18 6 6 18"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M20.8 13.1A8.8 8.8 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"/>'
+  };
+  function icon(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (icons[name] || '') + '</svg>'; }
+  $$('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+
+  const copy = {
+    flow: {
+      caption:'A STUDY IN MOTION', hint:'Press & drag. Stir the current.',
+      idea:'Every particle follows the same invisible field. Together, their paths become something none of them planned.',
+      prompt:'Slow everything down. Sometimes the interesting part is in between.',
+      title:'The art of following a field',
+      notes:'<p>These particles have no destination. At every point in the canvas, a mathematical field suggests a direction. Each particle follows that suggestion, leaving a little trace behind.</p><p>There is no picture underneath. The ribbons emerge from thousands of independent journeys.</p><div class="note-rule"><span>01</span><p><strong>Flow speed</strong> changes the distance traveled each moment.</p></div><div class="note-rule"><span>02</span><p><strong>Complexity</strong> folds the field into tighter curves and smaller eddies.</p></div><div class="note-rule"><span>03</span><p><strong>Press and drag</strong> to add a local swirl. Release it and watch the current settle.</p></div>'
+    },
+    sync: {
+      caption:'A STUDY IN TOGETHERNESS', hint:'Tap a light. Start a ripple.',
+      idea:'Each firefly keeps its own time. Let them listen to one another, and a shared heartbeat begins to emerge.',
+      prompt:'Turn connection all the way down. Then slowly let them find each other.',
+      title:'A hundred tiny metronomes',
+      notes:'<p>Each light has an internal clock and a slightly different natural tempo. Its brightness rises and falls as that clock goes around.</p><p>With a little connection, each clock adjusts toward the others. It is a simplified oscillator model, inspired by the way independent rhythms can fall into step.</p><div class="note-rule"><span>01</span><p><strong>Connection</strong> controls how strongly the fireflies influence one another.</p></div><div class="note-rule"><span>02</span><p><strong>Shared rhythm</strong> measures phase alignment: 100% means the clocks agree, even between flashes.</p></div><div class="note-rule"><span>03</span><p><strong>Two choirs</strong> creates two independently coupled groups with different starting phases. Tap the field to nudge nearby clocks.</p></div>'
+    },
+    life: {
+      caption:'A STUDY IN EMERGENCE', hint:'Press & drag to plant. Start on a cell to erase.',
+      idea:'Nobody tells the garden what to become. Each cell only counts its eight neighbors. The rest is an unexpected consequence.',
+      prompt:'Pause the garden. Plant a little interruption. Let the future unfold.',
+      title:'Life, from four small rules',
+      notes:'<p>This is Conway’s Game of Life. There is no randomness after the initial seed: the next generation follows entirely from the current one.</p><div class="note-rule"><span>01</span><p>A living cell with <strong>fewer than two neighbors</strong> dies.</p></div><div class="note-rule"><span>02</span><p>A living cell with <strong>two or three neighbors</strong> survives.</p></div><div class="note-rule"><span>03</span><p>A living cell with <strong>more than three neighbors</strong> dies.</p></div><div class="note-rule"><span>04</span><p>An empty cell with <strong>exactly three neighbors</strong> comes alive.</p></div><p>The edges wrap around. Pale cells are young; warm cells have survived longer. Faint traces mark recently lost cells. Changing seed density or cell size replants the garden.</p>'
+    }
+  };
+
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { /* Private mode and corrupt settings fall back safely. */ }
+  let currentKind = keys.includes(saved.kind) ? saved.kind : 'flow';
+  let currentPreset = '';
+  let currentParams = {};
+  let currentSeed = Number.isSafeInteger(saved.seed) && saved.seed >= 0 ? saved.seed >>> 0 : makeSeed();
+  let currentTheme = saved.theme === 'light' ? 'light' : 'dark';
+  let playing = !reducedMotion.matches;
+  let engine = null;
+  let lastTime = 0;
+  let animationId = 0;
+  let pointerDown = false;
+  let toastTimer;
+  let lastMetrics = {};
+  let dimensions = {width:0, height:0, dpr:0};
+  const dialog = $('#notes-dialog');
+
+  function makeSeed() {
+    const value = new Uint32Array(1);
+    if (globalThis.crypto?.getRandomValues) crypto.getRandomValues(value);
+    else value[0] = Math.floor(Math.random() * 4294967296);
+    return value[0];
+  }
+
+  function palette() {
+    const s = getComputedStyle(document.documentElement);
+    return {background:s.getPropertyValue('--canvas').trim(), foreground:s.getPropertyValue('--text').trim(), muted:s.getPropertyValue('--muted').trim(), accent:s.getPropertyValue('--accent').trim(), secondary:s.getPropertyValue('--secondary').trim(), grid:s.getPropertyValue('--line').trim()};
+  }
+
+  function persist() {
+    try { localStorage.setItem(storageKey, JSON.stringify({version:1,kind:currentKind,preset:currentPreset,basePreset:engine?.getState().preset || currentPreset,params:currentParams,seed:currentSeed,theme:currentTheme})); } catch { /* The lab works without storage. */ }
+  }
+
+  function announce(message) { $('#announcement').textContent = message; }
+  function toast(message) {
+    clearTimeout(toastTimer);
+    const el = $('#toast'); el.textContent = message; el.hidden = false;
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3400);
+  }
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = currentTheme;
+    const control = $('[data-action="theme"]');
+    control.innerHTML = icon(currentTheme === 'dark' ? 'sun' : 'moon');
+    control.setAttribute('aria-label', 'Switch to ' + (currentTheme === 'dark' ? 'light' : 'dark') + ' theme');
+    $('meta[name="theme-color"]').content = currentTheme === 'dark' ? '#101817' : '#f2f2e9';
+    if (engine?.setPalette) engine.setPalette(palette());
+  }
+
+  function formatParameter(spec, value) { return typeof spec.format === 'function' ? spec.format(value) : String(value); }
+
+  function updateRange(input, spec) {
+    const value = Number(input.value);
+    const label = $('#value-' + spec.key);
+    label.value = formatParameter(spec, value);
+    label.textContent = label.value;
+    input.setAttribute('aria-valuetext', label.value);
+    input.style.setProperty('--fill', ((value - spec.min) / (spec.max - spec.min) * 100) + '%');
+  }
+
+  function renderControls() {
+    const metadata = EXPERIMENTS[currentKind];
+    const container = $('#parameter-controls');
+    container.replaceChildren();
+    for (const spec of metadata.params) {
+      const el = document.createElement('div'); el.className = 'parameter-control';
+      el.innerHTML = '<div class="parameter-header"><label class="parameter-label" for="param-' + spec.key + '">' + spec.label + '</label><output class="parameter-value" id="value-' + spec.key + '" for="param-' + spec.key + '"></output></div><input type="range" id="param-' + spec.key + '" min="' + spec.min + '" max="' + spec.max + '" step="' + spec.step + '" value="' + currentParams[spec.key] + '">';
+      container.append(el);
+      const input = el.querySelector('input'); updateRange(input, spec);
+      input.addEventListener('input', () => {
+        const state = engine.setParams({[spec.key]:Number(input.value)});
+        currentParams = state.params; currentPreset = '';
+        updateRange(input, spec); updatePresetButtons(); persist();
+      });
+      input.addEventListener('change', () => announce(spec.label + ': ' + formatParameter(spec, Number(input.value))));
+    }
+    const list = $('#preset-list'); list.replaceChildren();
+    for (const preset of metadata.presets) {
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'preset-button'; button.dataset.preset = preset.id;
+      button.textContent = preset.label; button.title = preset.description;
+      button.setAttribute('aria-pressed', String(preset.id === currentPreset));
+      button.addEventListener('click', () => {
+        const state = engine.setPreset(preset.id);
+        currentPreset = preset.id; currentParams = state.params;
+        syncControls(); persist(); announce(preset.label + ' preset selected.');
+      });
+      list.append(button);
+    }
+  }
+
+  function updatePresetButtons() { $$('#preset-list button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.preset === currentPreset))); }
+  function syncControls() {
+    for (const spec of EXPERIMENTS[currentKind].params) {
+      const input = $('#param-' + spec.key); input.value = currentParams[spec.key]; updateRange(input, spec);
+    }
+    updatePresetButtons();
+  }
+
+  function measurements(metrics) {
+    lastMetrics = metrics;
+    if (currentKind === 'flow') {
+      $('#metric-value').textContent = Math.round(metrics.population || 0).toLocaleString();
+      $('#metric-label').textContent = 'particles following their own path';
+      $('#secondary-metric').textContent = 'One shared field.';
+    } else if (currentKind === 'sync') {
+      $('#metric-value').textContent = Math.round((metrics.coherence || 0) * 100) + '%';
+      $('#metric-label').textContent = 'shared rhythm';
+      $('#secondary-metric').textContent = Math.round(metrics.population || 0) + ' independent clocks.';
+    } else {
+      $('#metric-value').textContent = Math.round(metrics.population || 0).toLocaleString();
+      $('#metric-label').textContent = 'living cells';
+      $('#secondary-metric').textContent = 'Generation ' + Math.round(metrics.generation || 0).toLocaleString();
+    }
+    canvas.dataset.generation = String(metrics.generation || 0);
+    canvas.dataset.population = String(metrics.population || 0);
+  }
+
+  function measureCanvas() {
+    const rect = wrap.getBoundingClientRect();
+    return {width:Math.max(1,Math.round(rect.width)),height:Math.max(1,Math.round(rect.height)),dpr:Math.min(devicePixelRatio || 1,2)};
+  }
+
+  function startExperiment(kind, options = {}) {
+    engine?.dispose(); currentKind = kind; pointerDown = false;
+    const metadata = EXPERIMENTS[kind];
+    currentPreset = metadata.presets.some(p => p.id === options.preset) ? options.preset : metadata.presets[0].id;
+    dimensions = measureCanvas();
+    engine = createExperiment(kind, {canvas,...dimensions,seed:currentSeed,palette:palette(),onMetrics:measurements});
+    let state = engine.setPreset(currentPreset);
+    if (options.params && typeof options.params === 'object') state = engine.setParams(options.params);
+    currentParams = state.params;
+    if (options.custom) currentPreset = '';
+    renderControls();
+    $$('.experiment-tab').forEach(button => {
+      const selected = button.dataset.experiment === kind;
+      button.classList.toggle('active', selected); button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1;
+    });
+    $('#experiment-panel').setAttribute('aria-labelledby','tab-' + kind);
+    $('#canvas-caption').textContent = copy[kind].caption;
+    $('#interaction-hint').textContent = copy[kind].hint;
+    $('#idea-text').textContent = copy[kind].idea;
+    $('#try-text').textContent = copy[kind].prompt;
+    $('#observation-number').textContent = '0' + (keys.indexOf(kind)+1) + ' — 03';
+    canvas.setAttribute('aria-label', metadata.title + '. ' + metadata.hint); canvas.dataset.experiment = kind;
+    updateSeedLabel(); updatePlayback(); lastTime = performance.now(); persist();
+  }
+
+  function updateSeedLabel() { $('#seed-label').textContent = 'SEED ' + currentSeed.toString(36).toUpperCase().padStart(7,'0'); }
+  function updatePlayback() {
+    $('#play-label').textContent = playing ? 'Pause' : 'Play'; $('#play-icon').innerHTML = icon(playing ? 'pause' : 'play');
+    $('#play-button').setAttribute('aria-pressed',String(playing)); $('#play-button').setAttribute('aria-label',playing ? 'Pause simulation' : 'Play simulation');
+    $('#step-button').disabled = playing; $('#live-label').textContent = playing ? 'LIVE' : 'PAUSED';
+    $('#live-badge').classList.toggle('is-paused',!playing); $('#paused-overlay').hidden = playing;
+  }
+  function setPlaying(value) { playing = value; lastTime = performance.now(); updatePlayback(); announce(playing ? 'Simulation playing.' : 'Simulation paused.'); }
+  function reset(newSeed = false) {
+    if (newSeed) currentSeed = makeSeed();
+    engine.reset(currentSeed); updateSeedLabel(); persist(); announce(newSeed ? 'New seed planted.' : 'Simulation restarted with the same seed.');
+  }
+  function stepOnce() {
+    if (playing) return;
+    const seconds = currentKind === 'life' ? 1 / currentParams.speed + 0.00001 : 1 / 30;
+    let remaining = seconds;
+    while (remaining > 0.000001) { const dt = Math.min(remaining,1/60); engine.update(dt); remaining -= dt; }
+    engine.render(); measurements(engine.getState().metrics); announce(currentKind === 'life' ? 'Advanced one generation.' : 'Advanced one step.');
+  }
+  function frame(now) {
+    const dt = lastTime ? Math.min((now-lastTime)/1000,0.05) : 1/60; lastTime = now;
+    if (playing && !document.hidden && !dialog.open) { engine.update(dt); engine.render(); }
+    animationId = requestAnimationFrame(frame);
+  }
+
+  function showNotes(shortcuts = false) {
+    $('#dialog-eyebrow').textContent = shortcuts ? 'A FEW LITTLE SHORTCUTS' : 'FIELD NOTES / 0' + (keys.indexOf(currentKind)+1);
+    $('#dialog-title').textContent = shortcuts ? 'Keep your hands curious.' : copy[currentKind].title;
+    $('#dialog-content').innerHTML = shortcuts ? [
+      ['Play / pause','Space'],['Advance one step (paused)','→'],['Restart the same seed','R'],['Plant a new seed','N'],['Switch experiments','1 / 2 / 3'],['Surprise me','S'],['Save a frame','P'],['Close these notes','Esc']
+    ].map(([label,key]) => '<div class="shortcut-row"><span>' + label + '</span><kbd>' + key + '</kbd></div>').join('') : copy[currentKind].notes;
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function captureFrame() {
+    const colors = palette(); const out = document.createElement('canvas');
+    const frameKind = currentKind, frameSeed = currentSeed;
+    const width = Math.max(canvas.width,1200); const scale = width / canvas.width; const imageHeight = Math.round(canvas.height * scale);
+    out.width = width; out.height = imageHeight + 150; const context = out.getContext('2d');
+    context.fillStyle = colors.background; context.fillRect(0,0,out.width,out.height); context.drawImage(canvas,0,90,width,imageHeight);
+    context.fillStyle = colors.foreground; context.font = '24px Georgia,serif'; context.fillText('curiosity lab.',32,48);
+    context.fillStyle = colors.muted; context.font = '12px monospace'; context.textAlign = 'right'; context.fillText(copy[currentKind].caption,width-32,46);
+    context.textAlign = 'left'; context.fillText(EXPERIMENTS[currentKind].title + '  /  ' + $('#seed-label').textContent,32,out.height-24);
+    context.textAlign = 'right'; context.fillText('Small rules. Endless possibilities.',width-32,out.height-24);
+    out.toBlob(blob => {
+      if (!blob) { toast('Could not save this frame. Please try again.'); return; }
+      const url = URL.createObjectURL(blob); const link = document.createElement('a');
+      link.href = url; link.download = 'curiosity-lab-' + frameKind + '-' + frameSeed.toString(36) + '.png';
+      document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),10000); toast('A little piece of the universe, saved.');
+    },'image/png');
+  }
+
+  function surprise() {
+    const alternatives = keys.filter(key => key !== currentKind); const next = alternatives[Math.floor(Math.random()*alternatives.length)];
+    const presets = EXPERIMENTS[next].presets; const preset = presets[Math.floor(Math.random()*presets.length)];
+    currentSeed = makeSeed(); startExperiment(next,{preset:preset.id}); if (!reducedMotion.matches) setPlaying(true);
+    toast(EXPERIMENTS[next].title + ' · ' + preset.label);
+  }
+
+  $('#play-button').addEventListener('click',() => setPlaying(!playing)); $('#step-button').addEventListener('click',stepOnce);
+  $$('.experiment-tab').forEach(button => {
+    button.addEventListener('click',() => { if (button.dataset.experiment !== currentKind) { startExperiment(button.dataset.experiment); announce(EXPERIMENTS[currentKind].title + ' selected.'); } });
+    button.addEventListener('keydown',event => {
+      if (!['ArrowRight','ArrowLeft','Home','End'].includes(event.key)) return;
+      event.preventDefault(); let index = keys.indexOf(currentKind);
+      index = event.key === 'Home' ? 0 : event.key === 'End' ? 2 : (index+(event.key === 'ArrowRight' ? 1 : -1)+keys.length)%keys.length;
+      startExperiment(keys[index]); $('#tab-' + keys[index]).focus();
+    });
+  });
+  $$('[data-action]').forEach(button => button.addEventListener('click',() => {
+    const action = button.dataset.action;
+    if (action === 'theme') { currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; applyTheme(); persist(); }
+    else if (action === 'surprise') surprise(); else if (action === 'seed') reset(true); else if (action === 'reset') reset();
+    else if (action === 'capture') captureFrame(); else if (action === 'notes') showNotes(); else if (action === 'shortcuts') showNotes(true); else if (action === 'close-dialog') dialog.close();
+  }));
+
+  function pointer(event,active) { const rect = canvas.getBoundingClientRect(); engine.interact({x:(event.clientX-rect.left)/rect.width,y:(event.clientY-rect.top)/rect.height,type:event.type,active}); }
+  canvas.addEventListener('pointerdown',event => { if (event.button !== 0) return; pointerDown = true; canvas.setPointerCapture(event.pointerId); pointer(event,true); });
+  canvas.addEventListener('pointermove',event => { if (pointerDown) pointer(event,true); });
+  for (const type of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(type,event => {
+    if (!pointerDown) return; pointerDown = false; pointer(event,false);
+    if (canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    if (currentKind === 'life') announce('Garden updated. ' + lastMetrics.population + ' living cells.');
+  });
+  canvas.addEventListener('contextmenu',event => event.preventDefault());
+
+  document.addEventListener('keydown',event => {
+    const target = event.target;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || target.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (dialog.open) return;
+    if (event.key === '?') { event.preventDefault(); showNotes(true); return; }
+    if (event.key === ' ' && !target.closest('button,a')) { event.preventDefault(); setPlaying(!playing); }
+    else if (['1','2','3'].includes(event.key)) { event.preventDefault(); startExperiment(keys[Number(event.key)-1]); }
+    else if (event.key.toLowerCase() === 'r') reset(); else if (event.key.toLowerCase() === 'n') reset(true); else if (event.key.toLowerCase() === 's') surprise(); else if (event.key.toLowerCase() === 'p') captureFrame();
+    else if (event.key === 'ArrowRight' && !target.closest('button,a')) { event.preventDefault(); stepOnce(); }
+  });
+  dialog.addEventListener('click',event => { if (event.target === dialog) { const r = dialog.getBoundingClientRect(); if (event.clientX<r.left || event.clientX>r.right || event.clientY<r.top || event.clientY>r.bottom) dialog.close(); } });
+  dialog.addEventListener('close',() => { lastTime = performance.now(); });
+  document.addEventListener('visibilitychange',() => { lastTime = performance.now(); });
+  reducedMotion.addEventListener('change',event => { if (event.matches) setPlaying(false); });
+  new ResizeObserver(() => {
+    if (!engine) return; const next = measureCanvas();
+    if (next.width !== dimensions.width || next.height !== dimensions.height || next.dpr !== dimensions.dpr) { dimensions = next; engine.resize(next.width,next.height,next.dpr); }
+  }).observe(wrap);
+  window.addEventListener('pagehide',() => { persist(); cancelAnimationFrame(animationId); });
+  window.addEventListener('pageshow',event => { if (event.persisted) { lastTime=performance.now(); animationId=requestAnimationFrame(frame); } });
+
+  applyTheme(); startExperiment(currentKind,{preset:saved.basePreset || saved.preset,params:saved.params,custom:saved.preset === ''});
+  animationId = requestAnimationFrame(frame);
+  if (reducedMotion.matches) announce('Animation starts paused to respect your motion preference. Press Play when ready.');
+})();
+
+</script>
+</body>
+</html>

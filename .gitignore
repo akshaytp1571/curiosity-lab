@@ -1,0 +1,9 @@
+node_modules/
+tests/artifacts/
+desktop-preview.png
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
